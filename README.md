@@ -37,11 +37,21 @@ and skips anything already in place.
 cd netlink_cli
 dart pub get
 
-# scaffold into a Flutter project
+# scaffold into a Flutter project (prompts for the local storage key)
 dart run bin/netlink.dart setup --path /path/to/flutter_app
 
 # or, from inside the target project (defaults to ".")
 dart run /path/to/netlink_cli/bin/netlink.dart setup
+```
+
+### Local storage key
+
+`setup` asks which `shared_preferences` key the saved server is stored under
+(press Enter to accept `netlink_saved_server_v1`). The chosen key is baked into
+the generated `lib/netlink/server_store.dart`. Skip the prompt with a flag:
+
+```bash
+dart run bin/netlink.dart setup -p /path/to/flutter_app -k my_server_prefs
 ```
 
 Optionally install it on your PATH:
