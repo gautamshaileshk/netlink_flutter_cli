@@ -1,0 +1,19 @@
+name: netlink_cli
+description: >-
+  A scaffolding CLI that injects a Bonjour/mDNS network-config screen into a
+  Flutter app — generates the UI (with a scan button) into lib/, wires it as
+  the default route, and writes the required Android & iOS permissions.
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  args: ^2.6.0
+
+dev_dependencies:
+  lints: ^5.0.0
+
+executables:
+  netlink:
