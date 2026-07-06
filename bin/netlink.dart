@@ -50,10 +50,12 @@ class SetupCommand extends Command<void> {
   @override
   Future<void> run() async {
     final path = argResults!['path'] as String;
-    final storageKey = _resolveStorageKey(argResults!['storage-key'] as String?);
+    final storageKey =
+        _resolveStorageKey(argResults!['storage-key'] as String?);
     final scaffolder = Scaffolder(path, storageKey: storageKey);
 
-    stdout.writeln('netlink → setting up network config in ${scaffolder.root.path}\n');
+    stdout.writeln(
+        'netlink → setting up network config in ${scaffolder.root.path}\n');
     await scaffolder.run();
 
     for (final c in scaffolder.changes) {
@@ -62,8 +64,10 @@ class SetupCommand extends Command<void> {
 
     stdout.writeln('\nDone. Next steps:');
     stdout.writeln('  1. flutter pub get');
-    stdout.writeln('  2. flutter run   (app opens on the Network screen — tap “Scan network”)');
-    stdout.writeln('\nTip: set `_targetName` in lib/netlink/network_config_screen.dart '
+    stdout.writeln(
+        '  2. flutter run   (app opens on the Network screen — tap “Scan network”)');
+    stdout.writeln(
+        '\nTip: set `_targetName` in lib/netlink/network_config_screen.dart '
         'to highlight a specific server by name.');
   }
 
