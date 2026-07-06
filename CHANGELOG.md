@@ -1,3 +1,11 @@
+## 2.0.0
+
+- **Breaking:** `setup` no longer copies feature source into `lib/netlink/`.
+  The network-config feature now lives in the `netlink` package. `setup` now:
+  adds `netlink` as a dependency, wires `NetworkConfigScreen` (from
+  `package:netlink/netlink.dart`) as the default route with the chosen storage
+  key, and patches the Android + iOS permissions.
+
 ## 1.0.2
 
 - Add a package-named entry point so the CLI can be run as

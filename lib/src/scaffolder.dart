@@ -22,9 +22,12 @@ class Change {
 class Scaffolder {
   static const defaultStorageKey = 'netlink_saved_server_v1';
 
+  /// Version constraint added for the `netlink` library dependency.
+  static const netlinkConstraint = '^1.0.0';
+
   final Directory root;
 
-  /// `shared_preferences` key the generated store persists under.
+  /// `shared_preferences` key `NetworkConfigScreen` persists under.
   final String storageKey;
 
   final List<Change> changes = [];
@@ -61,18 +64,11 @@ class Scaffolder {
 
   Future<void> run() async {
     _assertFlutterProject();
-    await _writeFeatureFiles();
-    await _ensurePubspecDeps();
+    await _ensureNetlinkDep();
     await _wireMainDart();
     await _refreshWidgetTest();
     await _patchAndroidManifest();
     await _patchInfoPlist();
-  }
-
-  String _packageName() {
-    final m = RegExp(r'^name:\s*(\S+)', multiLine: true)
-        .firstMatch(_file('pubspec.yaml').readAsStringSync());
-    return m?.group(1) ?? 'app';
   }
 
   void _assertFlutterProject() {
@@ -87,55 +83,35 @@ class Scaffolder {
     }
   }
 
-  // ── lib/netlink/*.dart ─────────────────────────────────────────────────────
-  Future<void> _writeFeatureFiles() async {
-    for (final entry in generatedFeatureFiles.entries) {
-      final f = _file('lib/${entry.key}');
-      final existed = f.existsSync();
-      await f.parent.create(recursive: true);
-      final content = entry.value.replaceAll('__STORAGE_KEY__', storageKey);
-      await f.writeAsString(content);
-      changes.add(Change(existed ? ChangeKind.updated : ChangeKind.created,
-          'lib/${entry.key}'));
-    }
-    changes.add(Change(ChangeKind.updated, "local storage key → '$storageKey'"));
-  }
-
-  // ── pubspec dependencies ────────────────────────────────────────────────────
-  Future<void> _ensurePubspecDeps() async {
+  // ── netlink dependency ──────────────────────────────────────────────────────
+  Future<void> _ensureNetlinkDep() async {
     final f = _file('pubspec.yaml');
     var text = await f.readAsString();
-    final deps = {
-      'bonsoir': '^7.1.4',
-      'shared_preferences': '^2.3.3',
-    };
-    final missing = deps.entries
-        .where((e) => !RegExp('^  ${e.key}:', multiLine: true).hasMatch(text))
-        .toList();
-    if (missing.isEmpty) {
-      changes.add(Change(ChangeKind.skipped, 'pubspec.yaml deps already present'));
+    if (RegExp(r'^  netlink:', multiLine: true).hasMatch(text)) {
+      changes.add(Change(ChangeKind.skipped, 'pubspec.yaml → netlink already a dependency'));
       return;
     }
-    final insertion =
-        missing.map((e) => '  ${e.key}: ${e.value}').join('\n');
     final depsMatch = RegExp(r'^dependencies:[^\n]*\n', multiLine: true)
         .firstMatch(text);
     if (depsMatch == null) {
       throw ScaffoldException('Could not find a `dependencies:` block in pubspec.yaml');
     }
-    text = text.replaceRange(depsMatch.end, depsMatch.end, '$insertion\n');
+    text = text.replaceRange(
+        depsMatch.end, depsMatch.end, '  netlink: $netlinkConstraint\n');
     await f.writeAsString(text);
     changes.add(Change(ChangeKind.updated,
-        'pubspec.yaml → added ${missing.map((e) => e.key).join(', ')}'));
+        'pubspec.yaml → added netlink: $netlinkConstraint'));
   }
 
   // ── default route (lib/main.dart) ──────────────────────────────────────────
   Future<void> _wireMainDart() async {
+    final main = mainDartTemplate.replaceAll('__STORAGE_KEY__', storageKey);
     final f = _file('lib/main.dart');
     if (!f.existsSync()) {
-      await f.writeAsString(mainDartTemplate);
+      await f.writeAsString(main);
       _tookOverMain = true;
-      changes.add(Change(ChangeKind.created, 'lib/main.dart (default route)'));
+      changes.add(Change(ChangeKind.created,
+          "lib/main.dart (default route, storage key '$storageKey')"));
       return;
     }
     final text = await f.readAsString();
@@ -147,11 +123,11 @@ class Scaffolder {
     // Preserve the original, then take over the entry point.
     final backup = _file('lib/main.dart.netlink.bak');
     await backup.writeAsString(text);
-    await f.writeAsString(mainDartTemplate);
+    await f.writeAsString(main);
     _tookOverMain = true;
     changes.add(Change(ChangeKind.updated,
-        'lib/main.dart → NetworkConfigScreen as default route '
-        '(original saved to lib/main.dart.netlink.bak)'));
+        "lib/main.dart → NetworkConfigScreen as default route "
+        "(storage key '$storageKey'; original saved to lib/main.dart.netlink.bak)"));
   }
 
   // ── default widget test ─────────────────────────────────────────────────────
@@ -167,8 +143,7 @@ class Scaffolder {
           'test/widget_test.dart left as-is — update it to match the new main.dart'));
       return;
     }
-    await f.writeAsString(
-        widgetTestTemplate.replaceAll('__PKG__', _packageName()));
+    await f.writeAsString(widgetTestTemplate);
     changes.add(Change(
         ChangeKind.updated, 'test/widget_test.dart → network screen smoke test'));
   }

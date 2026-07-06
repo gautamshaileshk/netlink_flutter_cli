@@ -44,8 +44,8 @@ class SetupCommand extends Command<void> {
 
   @override
   String get description =>
-      'Generate the network-config UI into lib/, wire it as the default '
-      'route, and add the required Android/iOS permissions.';
+      'Add the netlink package, wire NetworkConfigScreen as the default route, '
+      'and add the required Android/iOS permissions.';
 
   @override
   Future<void> run() async {
@@ -67,8 +67,8 @@ class SetupCommand extends Command<void> {
     stdout.writeln(
         '  2. flutter run   (app opens on the Network screen — tap “Scan network”)');
     stdout.writeln(
-        '\nTip: set `_targetName` in lib/netlink/network_config_screen.dart '
-        'to highlight a specific server by name.');
+        '\nTip: NetworkConfigScreen takes `targetName`, `scanTimeout`, `title`, '
+        'and an `onSaved` callback — configure it in lib/main.dart.');
   }
 
   /// Uses `--storage-key` when given, otherwise prompts (Enter accepts the

@@ -1,35 +1,31 @@
-# netlink
+# netlink_cli
 
-A scaffolding CLI that drops a **Bonjour/mDNS network-config screen** into any
-Flutter app. One command generates the UI (with a **Scan network** button),
-wires it as the **default route**, and writes the platform permissions mDNS
-needs on Android and iOS.
+Companion CLI for the [`netlink`](https://pub.dev/packages/netlink) package. It
+wires the packaged **Bonjour/mDNS network-config screen** into a Flutter app and
+writes the platform permissions mDNS needs — so you don't hand-edit
+`Info.plist` or your manifest.
+
+> The feature itself lives in the `netlink` package (imported, not copied).
+> This CLI just handles the wiring and permissions.
 
 ## What it does
 
-Run inside (or against) a Flutter project and `netlink setup`:
+Run inside (or against) a Flutter project — `netlink setup`:
 
-1. Generates the feature into `lib/netlink/`:
-   - `network_config_screen.dart` — the UI: a scan button, a discovered-server
-     list, tap-to-save, and a saved-server banner.
-   - `mdns_discovery.dart` — parallel Bonjour discovery via `bonsoir`
-     (native `NsdManager` / `NSNetServiceBrowser`).
-   - `models.dart` — `Protocol`, `DiscoveredDevice`, `SavedServer`.
-   - `server_store.dart` — saves the selected server locally via
-     `shared_preferences`.
-2. Adds `bonsoir` + `shared_preferences` to `pubspec.yaml`.
-3. Sets `NetworkConfigScreen` as the app's **default route** in `lib/main.dart`
+1. Adds `netlink` to `pubspec.yaml` dependencies (skipped if already present).
+2. Wires `NetworkConfigScreen` (from `package:netlink/netlink.dart`) as the
+   app's **default route** in `lib/main.dart`, with the storage key you choose
    (backs the original up to `lib/main.dart.netlink.bak`; refreshes the stock
    `test/widget_test.dart`).
-4. **Android** — adds to `AndroidManifest.xml`:
+3. **Android** — adds to `AndroidManifest.xml`:
    `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
    `CHANGE_WIFI_MULTICAST_STATE`.
-5. **iOS** — adds to `Info.plist`:
+4. **iOS** — adds to `Info.plist`:
    `NSLocalNetworkUsageDescription` and `NSBonjourServices`
    (`_ws._tcp`, `_http._tcp`).
 
-Re-running is idempotent: it re-writes only the generated `lib/netlink/` files
-and skips anything already in place.
+No feature source is copied into your `lib/` — only `main.dart` is wired.
+Re-running is idempotent.
 
 ## Usage
 
