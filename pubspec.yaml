@@ -4,7 +4,8 @@ description: >-
   Flutter app — generates the UI (with a scan button) into lib/, wires it as
   the default route, and writes the required Android & iOS permissions.
 version: 1.0.0
-publish_to: 'none'
+repository: https://git.4brains.in/shailesh.gautam/netlink_flutter_cli
+homepage: https://git.4brains.in/shailesh.gautam/netlink_flutter_cli
 
 environment:
   sdk: ^3.6.0
