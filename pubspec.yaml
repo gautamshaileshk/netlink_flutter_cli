@@ -17,4 +17,5 @@ dev_dependencies:
   lints: ^5.0.0
 
 executables:
-  netlink:
+  4bnetlink: netlink
+  netlink: netlink
