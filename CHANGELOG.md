@@ -1,3 +1,8 @@
+## 1.0.2
+
+- Add a package-named entry point so the CLI can be run as
+  `dart run netlink_cli setup` (without the `:netlink` suffix).
+
 ## 1.0.1
 
 - Add a `4bnetlink` executable alias (alongside `netlink`) so global installs
