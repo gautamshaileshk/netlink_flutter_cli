@@ -1,3 +1,8 @@
+## 1.0.1
+
+- Add a `4bnetlink` executable alias (alongside `netlink`) so global installs
+  expose a branded command: `4bnetlink setup`.
+
 ## 1.0.0
 
 - Initial release.
